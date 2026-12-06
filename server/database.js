@@ -505,6 +505,12 @@ class Database {
     static async patch(port = undefined, hostname = undefined) {
         // Still need to keep this for old versions of Uptime Kuma
         if (Database.dbConfig.type === "sqlite") {
+            const tempDir = process.env.SQLITE_TMPDIR || require("os").tmpdir();
+            try {
+                await fsAsync.access(tempDir, fs.constants.W_OK);
+            } catch {
+                log.warn("db", `SQLite temp directory is not writable: ${tempDir}. Database migrations may fail.`);
+            }
             await this.patchSqlite();
         }
 
